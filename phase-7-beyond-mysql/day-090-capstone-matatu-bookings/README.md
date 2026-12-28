@@ -24,6 +24,8 @@ Everything from Days 79 to 89, plus one new idea: **who's responsible for what**
 - The route list is read far more than it changes, so it's cached; changing a fare deletes the cache key, so the next read fetches fresh fares (**cache invalidation**).
 - Events are written after the real change succeeds, so the log never claims something that didn't happen.
 
+**Three databases, but still one program**, so this isn't microservices ([Day 65](../../phase-6-transactions-and-storage/day-065-send-money/README.md) explains the difference). It has a mild form of the same gap, because no one transaction covers all three: if `confirm` crashes just after its `INSERT`, the booking is safe in Postgres, but its `booked` event is never written and the hold stays until it expires.
+
 **`SCAN`, not `KEYS`**: `KEYS hold:2:*` walks every key in Redis while everything else waits. `r.scan_iter(match="hold:2:*")` walks in small batches. On a laptop you won't notice the difference; on a server with ten million keys you will.
 
 ## Steps
