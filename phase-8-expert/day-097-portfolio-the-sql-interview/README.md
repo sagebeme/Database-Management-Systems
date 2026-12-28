@@ -91,7 +91,7 @@ Do this after you've answered the questions yourself. At work you'll often be ha
 6. **Write down what you found**, in two or three sentences. If it's wrong: which rows break it, and which line is to blame? If it's right: which tricky rows did you expect to break it (a tie, a `NULL`, someone with no trips), and which line deals with them? "The test passed" isn't a reason.
 7. **Put your own answer back**: `mv my-q12.sql starter/q12.sql`.
 
-**No AI? Check this one.** We wrote this answer to question 12 by hand, as an example of a query that looks fine and is wrong. No AI tool produced it.
+**No AI? Check this one.** This answer to question 12 is a made-up example of a query that looks fine and is wrong. The mistake was put in on purpose; it isn't a real AI tool's answer.
 
 ```sql
 -- Question 12: wrong on purpose
