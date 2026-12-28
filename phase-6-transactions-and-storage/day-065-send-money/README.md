@@ -58,6 +58,35 @@ Try a transaction by hand in two terminals: `START TRANSACTION;` and one `UPDATE
 
 In `starter/pay_day.py`, write `pay_salaries(conn, payer, payments)`: pay everyone in **one** transaction, but skip any payment that can't be made (not enough left, or no such account) without losing the others. Use a savepoint before each payment. Watch the unknown phone: the payer has already been charged by the time you find out the receiver doesn't exist.
 
+## One program or many?
+
+Today's wallet is a **monolith**: one program that does everything, here with one database. The other way is **microservices**: several small programs that talk to each other over a network, usually each with its own database.
+
+**What happens to "all or nothing".** Say Wanjiku's account is in one service's database and Chebet's is in another's. Now there are two transactions, and an ordinary `COMMIT` covers only its own database. Take 2,000 from Wanjiku, commit, then crash: Chebet is never paid, and no `ROLLBACK` can bring the money back. The usual answer has four parts:
+
+1. In **one** transaction in Wanjiku's database, take the money, record the transfer, and save a message: "still to send: 2,000 to Chebet". That table of waiting messages is called an **outbox**.
+2. Afterwards, send the message, and keep trying until the other side says it arrived.
+3. The same message may arrive twice, so give each transfer an id. Chebet's side ignores an id it has already paid.
+4. If Chebet can't be paid (the account is closed, say), send the 2,000 back to Wanjiku with a second transfer. Local transactions in a row, each with a way to undo it, are called a **saga**.
+
+It works, but for a while the money has left one account and not reached the other, and you wrote by hand what `ROLLBACK` did for free.
+
+**What else splitting costs.** Any call over the network can be slow or fail, and there are more programs to deploy, watch and secure.
+
+| Keep one program when... | Think about splitting when... |
+|---|---|
+| the team is small, or just starting | several teams keep blocking each other's work |
+| you're still finding out what the app should do | one part needs far more computers than the rest |
+| money must be saved together or not at all | one part must keep working when another breaks |
+
+- **A mistake to split:** this wallet, or the SACCO's accounts (Day 66). Both sides of a transfer belong in one database, where one `COMMIT` protects them.
+- **Could make sense:** the SMS that tells Chebet the money has arrived. It can be late or fail without losing a shilling, so a separate program can send it.
+- **Could make sense later:** Day 90's matatu app, if a separate team ran the seat bookings and another ran the SACCO's savings, and each kept waiting for the other.
+
+**Rule of thumb:** start with one tidy program, and split off a part only when you can name the problem it solves.
+
+Read more: [Monolith First](https://martinfowler.com/bliki/MonolithFirst.html) by Martin Fowler, and the [outbox](https://microservices.io/patterns/data/transactional-outbox.html) and [saga](https://microservices.io/patterns/data/saga.html) patterns by Chris Richardson.
+
 ## When you're stuck
 
 - **The atomicity test finds Mutua charged but Akinyi not paid**: your updates ran without a transaction, or the error skipped the `ROLLBACK`. Add the `EXIT HANDLER` with `ROLLBACK; RESIGNAL;`.
