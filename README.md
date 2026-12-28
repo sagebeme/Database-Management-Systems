@@ -69,6 +69,8 @@ The tests run your files exactly the way you'd run them yourself (`mysql my_db <
 
 [CODING-RULES.md](CODING-RULES.md) is how we write answers in this course: what "done" means, readable SQL, running the tests before you stop, and never committing passwords. Read it once before Day 1; it's one screen.
 
+[WORKING-WITH-AI.md](WORKING-WITH-AI.md) is how to use AI tools (ChatGPT, Claude, Copilot and the rest) so that you still learn: try first, ask for hints, and check what they give you. You don't need any of them for this course.
+
 Open `solution/` only after you've tried. Read it, close it, and write your own version from memory.
 
 ## Setting up
