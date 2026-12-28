@@ -1836,6 +1836,10 @@ window.DBMS_COURSE = {
    "title": "How we write code in this course"
   },
   {
+   "path": "WORKING-WITH-AI.md",
+   "title": "Learning with AI tools"
+  },
+  {
    "path": "phase-1-first-queries/README.md",
    "title": "Phase 1: SQL from zero"
   },

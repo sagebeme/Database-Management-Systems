@@ -36,6 +36,7 @@ GUIDES = [
     ("WINDOWS.md", "Doing the course on Windows"),
     ("SYLLABUS.md", "The syllabus"),
     ("CODING-RULES.md", "How we write code in this course"),
+    ("WORKING-WITH-AI.md", "Learning with AI tools"),
 ]
 
 
