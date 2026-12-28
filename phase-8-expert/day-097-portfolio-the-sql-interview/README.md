@@ -61,6 +61,53 @@ tools/psql.sh boda -f phase-8-expert/day-097-portfolio-the-sql-interview/starter
 
 Riders join through referrals (`referred_by`). In `starter/kata.sql`, list every rider with the rider at the top of their referral chain (someone nobody referred) and how many steps up that is: `rider_id, root_id, depth`, by rider. A rider nobody referred is their own root, at depth 0.
 
+## Check an AI's answer
+
+Do this after you've answered the questions yourself. At work you'll often be handed a query that an AI wrote, and someone has to say whether it's right. A free chat app is enough, and with no AI at all you can use the example below. ([Learning with AI tools](../../WORKING-WITH-AI.md) has the rest of our advice.)
+
+1. **Pick a question** you've already got passing. The steps use 12; change the number for yours. Keep your own answer safe:
+
+   ```bash
+   cd phase-8-expert/day-097-portfolio-the-sql-interview
+   cp starter/q12.sql my-q12.sql
+   ```
+
+2. **Ask the AI**, in a new chat. Give it only the three `CREATE TABLE` statements from `setup.sql`, the question's row from the table above, and the paragraph above the table that starts "Unless a question says otherwise". Ask for one PostgreSQL 17 query. Leave out your answer and the "When you're stuck" section. Use a chat app, not a coding tool opened in this folder, which could read `solution/`.
+3. **Read before you run.** Say what each line does, and write down whether you think it's right.
+4. **Try it on today's rows.** Save it as `starter/q12.sql` and run it on the `boda` database from the Steps. Does it match your own answer?
+
+   ```bash
+   ../../tools/psql.sh boda -f starter/q12.sql
+   ../../tools/psql.sh boda -f my-q12.sql
+   ```
+
+5. **Try it on changed rows**, which the test does for you:
+
+   ```bash
+   pytest . -k q12
+   ```
+
+   If it fails, look for the line marked `>` in `test_question`. The first `compare` is today's rows; the second, after `boda.run(CHANGES)`, is the changed ones. Failing only the second means the query was right by luck. `CHANGES`, at the top of `test_day.py`, shows what was added.
+6. **Write down what you found**, in two or three sentences. If it's wrong: which rows break it, and which line is to blame? If it's right: which tricky rows did you expect to break it (a tie, a `NULL`, someone with no trips), and which line deals with them? "The test passed" isn't a reason.
+7. **Put your own answer back**: `mv my-q12.sql starter/q12.sql`.
+
+**No AI? Check this one.** We wrote this answer to question 12 by hand, as an example of a query that looks fine and is wrong. No AI tool produced it.
+
+```sql
+-- Question 12: wrong on purpose
+SELECT d.id AS driver_id,
+       count(*) FILTER (WHERE t.payment = 'mpesa') AS mpesa,
+       count(*) FILTER (WHERE t.payment = 'cash')  AS cash,
+       count(*) AS total
+FROM drivers AS d
+LEFT JOIN trips AS t ON t.driver_id = d.id
+WHERE t.status = 'completed'
+GROUP BY d.id
+ORDER BY d.id;
+```
+
+On today's rows it gives exactly the right answer. Find out when it doesn't, and why, before you read the hints below.
+
 ## When you're stuck
 
 - **1 returns 500 when two trips cost 500**: you want the second highest *distinct* fare. `DISTINCT`, or `max(fare) WHERE fare < (SELECT max(fare) ...)`.
