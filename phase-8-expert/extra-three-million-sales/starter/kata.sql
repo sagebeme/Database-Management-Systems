@@ -1,0 +1,3 @@
+-- Kata: what each shop really took, from receipts: shop, total. A receipt sent twice counts once, and a corrected
+-- receipt counts only at its highest version. By shop.
+-- Write your statement below this line.

@@ -35,7 +35,7 @@ Each phase folder has its own README: the days, how to run and test that phase's
 
 ## Outside the hundred days
 
-Extras: practice for GATE and interviews, a detective case, and a map of the wider database world. Nothing later depends on them:
+Extras: practice for GATE and interviews, a detective case, a first look at ClickHouse, and a map of the wider database world. Nothing later depends on them:
 
 | Where | What | When |
 |---|---|---|
@@ -45,6 +45,7 @@ Extras: practice for GATE and interviews, a detective case, and a map of the wid
 | [Phase 4](phase-4-normalisation/checkpoint-2-practice-test-2/README.md) | **Checkpoint 2**: a practice test on normalisation | after Day 52 |
 | [Phase 6](phase-6-transactions-and-storage/checkpoint-3-practice-test-3/README.md) | **Checkpoint 3**: a practice test on transactions and storage | after Day 78 |
 | [Phase 7](phase-7-beyond-mysql/the-database-landscape.md) | **The database landscape**: every other kind of database, from SQLite to Spanner, and when to use each | after Day 90 |
+| [Phase 8](phase-8-expert/extra-three-million-sales/README.md) | **Three Million Sales**: reports over three years of tills in ClickHouse, a database that stores columns, raced against PostgreSQL | after Day 95 |
 
 With Day 39 (Practice Test 1) and Day 99 (the final exam), that's a checkpoint after every theory phase.
 
@@ -75,7 +76,7 @@ Open `solution/` only after you've tried. Read it, close it, and write your own 
 
 ## Setting up
 
-You need **Python 3.11+** and the database programs. Days 1–66 only need MySQL; PostgreSQL joins on Day 67, and MongoDB and Redis in Phase 7.
+You need **Python 3.11+** and the database programs. Days 1–66 only need MySQL; PostgreSQL joins on Day 67, and MongoDB and Redis in Phase 7. The optional ClickHouse extra after Day 95 has [its own short install](phase-8-expert/extra-three-million-sales/README.md#before-you-start).
 
 **On Windows?** Use WSL (Ubuntu inside Windows), not PowerShell: [WINDOWS.md](WINDOWS.md) walks through it, about 20 minutes once.
 
@@ -120,12 +121,13 @@ pytest phase-1-first-queries/day-001-hello-mysql
 tools/mysql.sh                                   # mysql> prompt
 tools/mysql.sh duka < path/to/setup.sql          # run a file inside the database duka
 tools/psql.sh                                    # postgres=# prompt (Phase 7)
+tools/clickhouse.sh                              # ClickHouse prompt (the extra after Day 95)
 ```
 
 ## Checking the whole course
 
 ```bash
-python tools/verify.py         # every day: the solution passes, the untouched starter fails
+python tools/verify.py         # every day and extra: the solution passes, the untouched starter fails
 python tools/verify.py 3 14    # just Days 3 and 14
 python tools/verify.py extra checkpoint   # the extras outside the hundred days
 ```

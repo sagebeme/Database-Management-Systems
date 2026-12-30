@@ -1,0 +1,4 @@
+-- A table called sales with the same eight columns as till_log, in the same order, that is quick to ask about one
+-- shop: a MergeTree sorted by shop, then sold_at. shop, county, product and category repeat a few values millions of
+-- times, so make each a LowCardinality(String); the other four keep their types. Then copy every row in from till_log.
+-- Write your statement below this line.

@@ -47,6 +47,8 @@ tools/psql.sh warehouse -f phase-8-expert/day-095-the-data-warehouse/setup.sql
 3. `starter/2-rollup.sql` and `starter/3-weekends.sql`: the owner's questions.
 4. `pytest phase-8-expert/day-095-the-data-warehouse`
 
+**Want to see a database built for this?** [Extra: Three Million Sales](../extra-three-million-sales/README.md) asks the same kind of questions of 3,000,000 sales in ClickHouse. It's optional.
+
 ## The kata: Ngara Stores Moves
 
 In `starter/kata.sql`, write the type 2 update: for every shop whose current dimension row no longer matches the shop system, close the old row and add a new one. Running it twice must change nothing the second time.

@@ -1,0 +1,3 @@
+-- Revenue for each county in each month of 2025: county, month (the first day of the month, as a date), revenue.
+-- By county, then month.
+-- Write your statement below this line.
