@@ -21,6 +21,10 @@ Running databases for real: reading query plans, partitioning and sharding, back
 | 99 | [The Final Exam](day-099-the-final-exam/README.md) | a full GATE-style subject test |
 | 100 | [Capstone: Your Own Production Database](day-100-capstone-your-own-production-database/README.md) | design doc, migrations, constraints, indexes, roles and an undo |
 
+## Outside the hundred days
+
+- [Extra: Three Million Sales](extra-three-million-sales/README.md): Day 95's kind of questions on 3,000,000 sales, in ClickHouse, a database that stores columns instead of rows. Race it against PostgreSQL, then see what it gives up. It needs one free program, and nothing later depends on it. Do it after Day 95.
+
 ## How to test your work
 
 **Run a day's tests:**

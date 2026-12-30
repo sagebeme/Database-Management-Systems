@@ -1,0 +1,3 @@
+-- The product that earned the most in each county: county, product, revenue. One row per county, by county. If two
+-- products tie, keep the one that comes first in the alphabet.
+-- Write your statement below this line.

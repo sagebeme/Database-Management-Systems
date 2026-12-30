@@ -1,0 +1,6 @@
+-- Keep each shop's daily totals up to date by themselves:
+--   daily_totals: day Date, shop LowCardinality(String), sales UInt64, revenue UInt64; a SummingMergeTree sorted by
+--                 shop, then day.
+--   daily_totals_mv: a materialized view that adds every new batch of sales to daily_totals.
+-- Then add the sales that are already in the table, once.
+-- Write your statement below this line.

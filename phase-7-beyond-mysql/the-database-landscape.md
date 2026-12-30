@@ -2,7 +2,7 @@
 
 A map, not a lesson. By Day 90 you've used four databases. Job adverts and system designs will name dozens more. This page sorts them into families, says what each family is for, and points back to the day where you met the idea. Read it after Day 90, and again whenever someone says "we should use X".
 
-Nothing here has tests, and nothing later depends on it.
+Nothing on this page has tests, and nothing later depends on it.
 
 ---
 
@@ -80,7 +80,7 @@ They aren't the source of truth. You copy data into them from your real database
 Your app's database is built for **OLTP**: many small reads and writes, one row at a time. Questions like "total sales by county by month for three years" are **OLAP**: they read a few columns from millions of rows. Day 95 covered the difference and the star schema.
 
 - **Column stores** keep each column together on disk, so a query reads only the columns it needs. They also compress well.
-  - **ClickHouse** is fast and open source.
+  - **ClickHouse** is fast and open source. Try it on three million rows in [the extra after Day 95](../phase-8-expert/extra-three-million-sales/README.md).
   - **DuckDB** is like SQLite for analytics: it runs inside your program and reads CSV and Parquet files directly. It's brilliant on a laptop.
 - **Cloud warehouses** (BigQuery, Snowflake, Amazon Redshift) store and query terabytes, and charge by what you scan or how much computing you use.
 
@@ -115,7 +115,7 @@ Notice how many of these are Postgres extensions. That's a big part of why it's 
 | Pages or results that are slow and read often | Redis in front of your database (Day 89) |
 | Nested records always read whole | Postgres JSONB first (Day 80), then MongoDB |
 | A real search box | Postgres full-text first, then Meilisearch, Typesense or Elasticsearch |
-| Reports over years of data | A separate warehouse or DuckDB, fed from the app's database (Day 95) |
+| Reports over years of data | A separate warehouse, ClickHouse or DuckDB, fed from the app's database (Day 95) |
 | Writes from many regions, more than one server can take | Distributed SQL (CockroachDB, Spanner) or Cassandra |
 | AI "search by meaning" | pgvector |
 

@@ -1816,6 +1816,13 @@ window.DBMS_COURSE = {
    "kind": "notes",
    "title": "The database landscape",
    "path": "phase-7-beyond-mysql/the-database-landscape.md"
+  },
+  {
+   "after": 95,
+   "phase": 8,
+   "kind": "extra",
+   "title": "Three Million Sales",
+   "path": "phase-8-expert/extra-three-million-sales/README.md"
   }
  ],
  "guides": [

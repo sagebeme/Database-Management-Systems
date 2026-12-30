@@ -6,6 +6,7 @@
     postgres the same, in PostgreSQL
     mongo    the same, in MongoDB
     redis_db a Redis client on an empty database, flushed afterwards
+    clickhouse  an empty ClickHouse in a temporary folder, deleted afterwards (no server needed)
 
 If a server isn't running, tests that need it are skipped with a hint, unless DBMS_REQUIRE=1
 (CI sets it), which turns that into a failure so nothing passes by being skipped.
@@ -15,6 +16,7 @@ from __future__ import annotations
 
 import os
 import sys
+import tempfile
 from pathlib import Path
 from typing import NoReturn
 
@@ -23,14 +25,14 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parent / "tools"))
 
 from coursekit import (  # noqa: E402
-    DatabaseUnavailable, Mongo, MySQL, Postgres, new_name, setting,
+    ClickHouse, DatabaseUnavailable, Mongo, MySQL, Postgres, new_name, setting,
 )
 
 HINT = "Start it with: tools/devdb.sh up  (or see 'Setting up' in the README)"
 
 
-def _unavailable(what: str, error: Exception) -> NoReturn:
-    message = f"{what} isn't available ({error}). {HINT}"
+def _unavailable(what: str, error: Exception, hint: str = HINT) -> NoReturn:
+    message = f"{what} isn't available ({error}). {hint}"
     if os.environ.get("DBMS_REQUIRE") == "1":
         pytest.fail(message)
     pytest.skip(message)
@@ -155,6 +157,19 @@ def redis_db():
         yield client
     finally:
         client.flushdb()
+
+
+@pytest.fixture
+def clickhouse():
+    """An empty ClickHouse that exists only for one test. Skips the test if ClickHouse isn't installed (fails it
+    when DBMS_REQUIRE=1)."""
+    with tempfile.TemporaryDirectory(prefix="dbms-clickhouse-") as data:
+        db = ClickHouse(data)
+        try:
+            db.run("SELECT 1;").check()
+        except DatabaseUnavailable as e:
+            _unavailable("ClickHouse", e, "Install it: see 'Before you start' in this extra's README")
+        yield db
 
 
 # tools/verify.py sets DBMS_REPORT to a file path and reads every test's outcome from it.

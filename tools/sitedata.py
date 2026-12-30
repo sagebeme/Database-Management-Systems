@@ -29,6 +29,7 @@ EXTRAS = [
     (77, "notes", "Worked examples: transactions and storage", "phase-6-transactions-and-storage/worked-examples.md"),
     (78, "checkpoint", "Checkpoint 3: Practice Test 3", "phase-6-transactions-and-storage/checkpoint-3-practice-test-3/README.md"),
     (90, "notes", "The database landscape", "phase-7-beyond-mysql/the-database-landscape.md"),
+    (95, "extra", "Three Million Sales", "phase-8-expert/extra-three-million-sales/README.md"),
 ]
 
 GUIDES = [

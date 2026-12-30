@@ -1,6 +1,6 @@
 """Helpers the day tests use to talk to real databases.
 
-SQL files run through the real command-line clients (`mysql`, `psql`, `mongosh`), exactly the way
+SQL files run through the real command-line clients (`mysql`, `psql`, `mongosh`, `clickhouse`), exactly the way
 you run them yourself:
 
     mysql -h127.0.0.1 -P3307 -uroot my_db < 3-list_tables.sql
@@ -102,6 +102,10 @@ _MYSQL_ESCAPES = {"\\t": "\t", "\\n": "\n", "\\\\": "\\", "\\0": "\0"}
 
 def _unescape_mysql(value: str) -> str:
     return re.sub(r"\\[tn\\0]", lambda m: _MYSQL_ESCAPES[m.group(0)], value)
+
+
+def _unescape_clickhouse(value: str) -> str:
+    return "NULL" if value == "\\N" else _unescape_mysql(value).replace("\\'", "'")
 
 
 def _parse_tsv(text: str, unescape=lambda v: v) -> tuple[list[str], list[tuple[str, ...]]]:
@@ -231,6 +235,29 @@ class Mongo:
     def run_file(self, path: Path | str) -> Result:
         """Run a .js file, the way `cat file.js | mongosh my_db` does. Same result as run()."""
         return self.run(Path(path).read_text(encoding="utf-8"))
+
+
+class ClickHouse:
+    """Runs SQL through `clickhouse local`, which needs no server: the tables live in the folder `data`."""
+
+    def __init__(self, data: Path | str):
+        self.data = Path(data)
+
+    def run(self, sql: str) -> Result:
+        """Pipe `sql` into `clickhouse local` (stopping at the first error) and return what it printed, parsed into
+        columns and rows (every value a string, NULL as "NULL"). A failing statement doesn't raise: check `.ok` or
+        call `.check()`. Raises DatabaseUnavailable if ClickHouse isn't installed."""
+        proc = _run(["clickhouse", "local", "--path", str(self.data), "--output-format", "TSVWithNames"], sql)
+        columns, rows = _parse_tsv(proc.stdout, _unescape_clickhouse)
+        return Result(proc.stdout, proc.stderr, proc.returncode, columns, rows)
+
+    def run_file(self, path: Path | str) -> Result:
+        """Run a .sql file, the way `tools/clickhouse.sh < file.sql` does. Same result as run()."""
+        return self.run(Path(path).read_text(encoding="utf-8"))
+
+    def load(self, path: Path | str) -> None:
+        """Run a setup file (tables and rows the task starts from); fail loudly if it breaks."""
+        self.run_file(path).check()
 
 
 def new_name(prefix: str = "dbms") -> str:

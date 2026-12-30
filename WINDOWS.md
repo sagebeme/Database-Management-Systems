@@ -38,7 +38,7 @@ sudo apt install -y postgresql-17
 
 **MongoDB and mongosh** (Phase 7) come from MongoDB's own package site. Follow "Install MongoDB Community Edition on Ubuntu" for **Ubuntu 24.04 (Noble)**: https://www.mongodb.com/docs/manual/tutorial/install-mongodb-on-ubuntu/. It installs both the server (`mongod`) and the shell (`mongosh`). Don't install `mongosh` with `npm`: that build crashes when a script is piped into it, and the course pipes scripts in.
 
-You can leave MongoDB until Day 83 if you want to get started.
+You can leave MongoDB until Day 83 if you want to get started. ClickHouse, for the optional extra after Day 95, installs in the Ubuntu terminal too: that extra's README has the three lines.
 
 ## 3. Get the course, inside Linux
 

@@ -96,6 +96,14 @@ jobs:
           done
           exit 1
 
+      # For the extra after Day 95. It's one program with no server; this is the command its README gives.
+      - name: Install ClickHouse 26.8
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL https://clickhouse.com/ | CLICKHOUSE_ONLY=1 CLICKHOUSE_BRANCH=26.8 sh
+          sudo install clickhouse /usr/local/bin/clickhouse
+          clickhouse local --version
+
       - name: Solutions pass, starters fail
         run: python tools/verify.py
 
