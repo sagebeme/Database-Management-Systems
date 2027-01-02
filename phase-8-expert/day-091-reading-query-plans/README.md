@@ -57,6 +57,41 @@ tools/psql.sh plans -f phase-8-expert/day-091-reading-query-plans/setup.sql
 4. `starter/joins.py`: `nested_loop_join`, `hash_join`, `block_nested_loop_cost`.
 5. `pytest phase-8-expert/day-091-reading-query-plans`
 
+## Is that index still worth it?
+
+An index is a copy of part of your table, kept in order. It makes some reads fast, and you pay for it: disk space, and extra work on every `INSERT` and on many `UPDATE`s. That's a fair trade only while somebody uses it.
+
+Copies that nobody checks can grow very large. In 2025 the game Helldivers 2 took up about 154 GB on a PC, because [files were stored several times](https://steamcommunity.com/games/553850/announcements/detail/543369627969783287) to help old hard disks. The makers expected loading to be up to 10 times slower without the copies, going by figures from the industry. When they [measured their own game](https://steamcommunity.com/games/553850/announcements/detail/491583942944621372), it was a few seconds, and the game shrank to about 23 GB.
+
+Postgres counts how often each index is used. Try it. Somebody once thought an index on `total` would help:
+
+```sql
+CREATE INDEX orders_total_idx ON orders (total);
+SELECT * FROM orders WHERE customer_id = 42;   -- run this one a few times
+
+SELECT relname AS table_name, indexrelname AS index_name, idx_scan AS times_used,
+       pg_size_pretty(pg_relation_size(indexrelid)) AS size
+FROM pg_stat_user_indexes
+ORDER BY idx_scan, indexrelname;
+```
+
+With your index from step 1 in place, `orders_total_idx` says 0. (The counts arrive a moment late, so run the last query again if they look old.) Before you drop anything, answer these:
+
+1. `orders_pkey` may say 0 too. Why must it stay?
+2. `customers_pkey` can show 60,000 uses, though you never looked up a customer by id. Who did?
+3. On a real server, `orders_total_idx` says 0 after one quiet week. Is that enough to drop it?
+
+<details>
+<summary>Answers</summary>
+
+1. It's the primary key. It also stops two orders from getting the same id, and that job isn't counted as a scan. The same goes for every `UNIQUE` index.
+2. The foreign key. When `setup.sql` put in 60,000 orders, Postgres checked for each one that its customer exists.
+3. No. A report that runs once a month or once a year may need it. Find out how long the counts have been running (`stats_reset` in `pg_stat_database`), ask who added the index and why, and check the other servers too: each one keeps its own counts.
+
+</details>
+
+Then tidy up: `DROP INDEX orders_total_idx;`. When you add an index at work, write down which query it's for. That note is what lets somebody remove it one day.
+
 ## The kata: Sort-Merge Join
 
 In `starter/joins.py`, write `sort_merge_join`. The hard part is a key that repeats on both sides: every r row with that key joins every s row with it, and then both sides move past it.
